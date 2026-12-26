@@ -20,7 +20,7 @@ For every database-backed app.
 
 - Device IndexedDB drains an outbox into Supabase; Supabase is a replica, not the source.
 - Schema: 10 tables scoped by `user_id = auth.uid()` (RLS policies + touch triggers).
-- Migration test: `tests/cloud-data-integration.test.js` + `tests/migration-runner.test.js` (required check `integration-contracts (forq-cloud-and-migrations)` covers the runner harness).
+- Migration test: `tests/cloud-data-integration.test.js` + `tests/migration-runner.test.js` (the `integration-contracts (forq-cloud-and-migrations)` check moved to the standalone app repos on 2026-08-21 and covers the runner harness there).
 - Backup: Supabase project backups; per-user export via sync layer. Losing Supabase does not lose data while a device retains its IndexedDB primary.
 
 ### Noticed (mental-load-tracker) — Supabase authoritative
