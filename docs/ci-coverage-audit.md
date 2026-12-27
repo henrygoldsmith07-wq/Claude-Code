@@ -2,6 +2,8 @@
 
 Generated from `.github/workflows/*.yml` and `apps/registry.json`. Items marked **[NEW]** were added in the engineering-standards pass.
 
+> **Post-migration note (2026-08-21):** every app under `apps/` moved to its own standalone GitHub repo and its workflow moved with it (see `apps/registry.json` → `external`). Only the three repo-wide workflows below remain in this repository; the per-app table is kept as the pre-migration record.
+
 | App | Workflow | install | lint | type-check | unit tests | integration | build | E2E (hard-fail) | security | performance | deployment |
 |-----|----------|---------|------|------------|------------|-------------|-------|-----------------|----------|-------------|------------|
 | **Arise** | `arise.yml` | ✅ | ✅ `lint:content` | ✅ `tsc --noEmit` | ✅ `node --test` + benchmarks | — (local-first) | ✅ | — (SPA; size check) | — | ✅ size check | Vercel |
@@ -21,10 +23,9 @@ Generated from `.github/workflows/*.yml` and `apps/registry.json`. Items marked 
 
 | Workflow | Covers | Required? |
 |----------|--------|-----------|
-| `engineering.yml` | repository-gates (smoke, CODEOWNERS, deploy config, deployment smoke, hard-fail policy, ecosystem smoke, rollback/collision, perf config, **[NEW]** static security audit) + integration-contracts (revise AI/content, forq cloud/migrations) | **YES** — three required checks on main |
+| `engineering.yml` | repository-gates (smoke, CODEOWNERS, deploy config, required status checks, hard-fail policy, perf config, static security audit) | **YES** — one required check on main (`repository-gates`); the two integration-contracts legs moved to the standalone app repos on 2026-08-21 |
 | `deploy-config.yml` | vercel.json contract, registry validation, theme sync, tokens | Path-filtered; already inside repository-gates |
-| `ecosystem.yml` | Shell + five app contracts | Path-filtered |
-| **[NEW]** `security.yml` | Static security audit + weekly prod-only npm audit triage + CodeQL | Weekly + on lockfile changes |
+| `security.yml` | Static security audit + weekly prod-only npm audit triage + CodeQL | Weekly + on lockfile changes |
 
 ### Gaps closed in this pass
 

@@ -46,11 +46,17 @@ merits — not just a workaround.
 
 | Check (job name) | Runs | Why it is required |
 |---|---|---|
-| `repository-gates` | every PR, ~5s | Repo-wide gates: smoke, CODEOWNERS coverage, deploy config, deployment smoke, hard-fail E2E policy, ecosystem smoke, rollback/collision tests, perf-budget config. Pure Node, no install, no network. |
-| `integration-contracts (revise-content-and-ai)` | every PR, ~25s | Cross-app content-schema and AI structured-output contracts. |
-| `integration-contracts (forq-cloud-and-migrations)` | every PR, ~25s | Cloud data integration and the migration runner — the paths where a bad merge corrupts production data. |
+| `repository-gates` | every PR, ~5s | Repo-wide gates: smoke, CODEOWNERS coverage, deploy config, required status checks, hard-fail E2E policy, perf-budget config, static security audit. Pure Node, no install, no network. |
 
 Total added latency: well under a minute.
+
+The two `integration-contracts` legs (`revise-content-and-ai`,
+`forq-cloud-and-migrations`) moved to the standalone app repos on 2026-08-21 and
+were dropped from required status checks accordingly — `engineering.yml` no
+longer defines those jobs, so requiring them here would leave every pull request
+waiting on a check that can never report. `scripts/check-required-checks.mjs`
+(run inside `repository-gates`) fails the build when `REQUIRED_CHECKS`, the
+workflow jobs and this table disagree.
 
 ### Check names are job names
 
@@ -58,8 +64,9 @@ For GitHub Actions, a check run is named after the **job**, not the
 `workflow / job` string shown in the PR UI. The API `contexts` array therefore
 takes `repository-gates`, not `Engineering gates / repository-gates`.
 
-The two `integration-contracts` legs are a matrix. Without an explicit `name:`,
-GitHub derives a matrix job's name from *every* matrix value, which produced:
+The two `integration-contracts` legs were a matrix (they moved to the standalone
+app repos on 2026-08-21). Without an explicit `name:`, GitHub derives a matrix
+job's name from *every* matrix value, which produced:
 
 ```
 integration-contracts (forq-cloud-and-migrations, apps/food-shopping-os, npm test -- --run tests/cloud-data-integration.test.js tests/migration-runner.test.js)
@@ -69,13 +76,20 @@ That name embeds the test command, so editing the command silently renames the
 check and breaks branch protection. `engineering.yml` now sets
 `name: integration-contracts (${{ matrix.name }})` to pin the names to the short
 matrix `name` field. **Changing a matrix `name:` value means updating the
-required-checks list in the same pull request.**
+required-checks list in the same pull request.** A matrix job's check name
+cannot be resolved statically, so `scripts/check-required-checks.mjs` only
+matches literal job names; pin a matrix job's `name:` to a literal string if it
+must be required.
 
 ---
 
 ## 3. Workflows deliberately *not* required
 
-Assessed over 120 workflow runs (2026-08-18 → 2026-08-19).
+Assessed over 120 workflow runs (2026-08-18 → 2026-08-19). The app workflows
+listed below (`Arise`, `French Practice`, `Emotion Tracker`, `Habit Tracker`,
+`Rapport`, `Revise`, `Pulse`, `Food Shopping OS`, `RTK`, `Ecosystem`) moved to
+their standalone repos on 2026-08-21; only `engineering.yml`,
+`deploy-config.yml` and `security.yml` remain in this repository.
 
 | Workflow | Pass rate | Status |
 |---|---|---|
@@ -181,7 +195,7 @@ APPROVALS=1 CODE_OWNER_REVIEWS=true ./scripts/apply-branch-protection.sh
 
 ### Status checks
 
-- **Require status checks to pass** — on, with the three checks in §2.
+- **Require status checks to pass** — on, with the check in §2.
 - **Require branches to be up to date before merging** (`strict: true`) — on.
   This is the setting that matters most in a monorepo: it stops two individually
   green pull requests from merging into a broken `main`. The cost is a
@@ -219,10 +233,8 @@ If you would rather not run the script, in
    - ☐ Require approval of the most recent reviewable push
 3. ☑ Require status checks to pass before merging
    - ☑ Require branches to be up to date before merging
-   - Search for and add exactly these three:
+   - Search for and add exactly this one:
      - `repository-gates`
-     - `integration-contracts (revise-content-and-ai)`
-     - `integration-contracts (forq-cloud-and-migrations)`
    - If a name does not appear in the search box, it has not reported on a
      recent commit yet. Push a commit, let `Engineering gates` run once, and
      search again. Do not type a name GitHub does not offer — a required check
@@ -240,7 +252,7 @@ If you would rather not run the script, in
 
 - ☑ Automatically delete head branches — keeps the branch list honest.
 - ☑ Allow auto-merge — with required checks, this is what removes the friction:
-  open the PR, enable auto-merge, and it lands when the three checks go green.
+  open the PR, enable auto-merge, and it lands when the required check goes green.
 
 **Settings → Actions → General**
 
@@ -297,13 +309,16 @@ head commit `0bd3a09`. GitHub reported exactly seven check runs on it:
 | `verify (18)`, `verify (20)`, `verify (22)` | success | no — path-filtered (`rtk.yml`) |
 | `release` | success | no — path-filtered, and publish-only |
 
-The three names in `REQUIRED_CHECKS` match GitHub's reported names character for
-character, so they will resolve when the rule is created.
+The three names in `REQUIRED_CHECKS` matched GitHub's reported names character
+for character on 2026-08-19, so they would have resolved when the rule was
+created. After the 2026-08-21 migration only `repository-gates` remains in
+`REQUIRED_CHECKS`; the two `integration-contracts` legs moved to the standalone
+app repos and no longer report here.
 
 The same commit also carried **25 Vercel commit statuses**, 13 of them red on
 the deployment rate limit, which is what makes the commit's *combined* status
 `failure` while every Actions check is green. That is §3 reproducing itself
-exactly, and it is why the required list names three Actions checks and nothing
+exactly, and it is why the required list names Actions checks and nothing
 else.
 
 ### What is left, and who has to do it
@@ -336,5 +351,7 @@ produces no warning anywhere, it just leaves the path unguarded.
 The two things this document cannot enforce, because they live only in GitHub:
 
 1. The branch protection rule itself — re-run the script if it drifts.
-2. The required-checks list — if a matrix `name:` in `engineering.yml` changes,
+2. The required-checks list — if a job `name:` in `engineering.yml` changes,
    update `REQUIRED_CHECKS` in `scripts/apply-branch-protection.sh` and re-run.
+   `scripts/check-required-checks.mjs` (inside `repository-gates`) fails the
+   build when `REQUIRED_CHECKS`, the workflow jobs and the §2 table disagree.

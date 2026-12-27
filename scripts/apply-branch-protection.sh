@@ -46,16 +46,19 @@ CODE_OWNER_REVIEWS="${CODE_OWNER_REVIEWS:-false}"
 # These are check-run names. For GitHub Actions a check run is named after the
 # job, so these are job names, not "workflow / job" display strings.
 #
-# Both come from .github/workflows/engineering.yml, which is deliberately free
-# of `paths:` filters so that it reports on every pull request.
+# It comes from .github/workflows/engineering.yml, which is deliberately free
+# of `paths:` filters so that it reports on every pull request. The two
+# integration-contracts legs moved to the standalone app repos on 2026-08-21
+# and were dropped from required status checks accordingly.
 #
 # Never add a check from a path-filtered workflow. GitHub reports no status at
 # all for a workflow a filter excluded, so a required check that never arrives
 # leaves the pull request blocked on a status that cannot come.
+#
+# scripts/check-required-checks.mjs (run by repository-gates) keeps this list,
+# the workflow jobs and docs/branch-protection.md §2 in agreement.
 REQUIRED_CHECKS=(
   "repository-gates"
-  "integration-contracts (revise-content-and-ai)"
-  "integration-contracts (forq-cloud-and-migrations)"
 )
 
 MODE="apply"
