@@ -56,7 +56,6 @@
 # ---------------------------------------------------------------------------
 /packages/                          @henrygoldsmith07-wq
 /apps/registry.json                 @henrygoldsmith07-wq
-/apps/ecosystem-shell/              @henrygoldsmith07-wq
 /docs/architecture/                 @henrygoldsmith07-wq
 
 # ---------------------------------------------------------------------------

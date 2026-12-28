@@ -45,14 +45,27 @@ const mustBeOwned = [
   'vercel.json',
   '.nvmrc',
   'apps/registry.json',
-  'packages/theme/package.json',
-  'apps/daily-debate/supabase/migrations/001_initial_schema.sql',
+  'packages/theme/le-studio.css',
   'apps/food-shopping-os/scripts/migrations/001-initial-backend.mjs',
+  'apps/food-shopping-os/scripts/migrations/002-analytics-idempotency.mjs',
   'apps/food-shopping-os/src/server/auth.js',
+  'apps/food-shopping-os/src/server/auth-adapter.js',
   'apps/food-shopping-os/src/middleware.js',
-  'apps/revise/src/data/supabase.ts',
-  'apps/revise/.env.example',
+  'apps/food-shopping-os/.env.example',
+  'apps/emotion-tracker/.env.example',
 ];
+
+// A mustBeOwned entry for a path that no longer exists passes vacuously: the
+// regex still matches, so the check reports coverage that is not there. Four
+// entries were stale after the 2026-08-21 migration (apps/daily-debate,
+// apps/revise/src/data/supabase.ts, apps/revise/.env.example,
+// packages/theme/package.json) and the gate still logged "14 sensitive paths
+// explicitly owned". Missing paths are therefore an error, not a skip.
+for (const file of mustBeOwned) {
+  if (!existsSync(path.join(root, file))) {
+    errors.push(`${file}: listed in mustBeOwned but no longer exists in the tree — update the list so the coverage check is not vacuous`);
+  }
+}
 
 const rules = [];
 readFileSync(codeownersPath, 'utf8')
