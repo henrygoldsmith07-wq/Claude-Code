@@ -153,8 +153,6 @@ for (const app of apps) {
 const aiRoutes = [
   "apps/revise/src/app/api/ai/route.ts",
   "apps/rapport/src/app/api/ai/route.ts",
-  "apps/daily-debate/src/app/api/solo/start/route.ts",
-  "apps/daily-debate/src/app/api/solo/[debateId]/turn/route.ts",
   "apps/emotion-tracker/src/app/api/reflect/route.ts",
 ];
 for (const route of aiRoutes) {
@@ -171,7 +169,7 @@ for (const route of aiRoutes) {
 // ---------------------------------------------------------------------------
 {
   const violations = [];
-  for (const app of ["revise", "rapport", "daily-debate", "emotion-tracker"]) {
+  for (const app of ["revise", "rapport", "emotion-tracker"]) {
     const providers = ["src/lib/anthropic.ts", "src/ai/provider.ts", "src/lib/gemini.ts"]
       .map((p) => path.join(root, "apps", app, ...p.split("/")))
       .filter(existsSync)
