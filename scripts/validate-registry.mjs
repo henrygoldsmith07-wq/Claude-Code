@@ -64,7 +64,7 @@ for (let i = 0; i < (reg.external ?? []).length; i++) {
   const e = reg.external[i];
   const loc = `external[${i}] id=${e.id ?? "?"}`;
   if (!e.id) { fail(`${loc}: missing id`); errors++; continue; }
-  if (seenIds.has(e.id)) { fail(`${loc}: duplicate id '${e.id}' (collides with apps/auxiliary)`); errors++; }
+  if (seenIds.has(e.id)) { fail(`${loc}: duplicate id '${e.id}' (collides with the auxiliary section)`); errors++; }
   seenIds.add(e.id);
   if (!e.lifecycle) { fail(`${loc}: missing lifecycle`); errors++; }
 }
