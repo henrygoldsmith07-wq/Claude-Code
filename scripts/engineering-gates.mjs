@@ -9,6 +9,7 @@ const gates = [
   ['CODEOWNERS coverage', ['scripts/check-codeowners.mjs']],
   ['deployment configuration', ['scripts/check-deploy-config.mjs']],
   ['required status checks', ['scripts/check-required-checks.mjs']],
+  ['dependabot configuration', ['scripts/check-dependabot-config.mjs']],
   // 'deployment smoke' and 'ecosystem smoke' moved with ecosystem-shell to its
   // own repo on 2026-08-21; app E2E/lint/curriculum gates moved with their apps.
   ['hard-fail browser E2E policy', ['scripts/check-hard-fail-e2e.mjs']],
